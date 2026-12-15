@@ -5,6 +5,7 @@ import { loginWithIosNativeFallback, normalizeNativeLoginResponse } from './ios-
 import './ios-audio-speed-popup.css';
 import { fullAudioToVideoHandoff } from './audio-to-video-handoff.js';
 import './style.css';
+import { createHotlineUi, hotlineSlot } from './hotline-ui.js';
 import './ios-android-visual-parity.css';
 import { createWebsiteAdminParity } from './admin-website-parity.js';
 import { createCityAdminController, cityAdminPanelHtml } from './admin-city-panel.js';
@@ -40,6 +41,10 @@ import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
 const API = 'https://api.irgunshiuraitorah.com';
 const WEBSITE = 'https://irgunshiuraitorah.com/';
+const hotlineUi = createHotlineUi({website:WEBSITE, language:currentLanguage, notify:setToast, openDonation:openExternal});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) hotlineUi.update(document);
+});
 usageAnalytics.configure('1.2.58');
 const TOKEN_KEY = 'istAppSessionToken';
 const SCHEDULE_FILES_CACHE_KEY = 'istScheduleFilesCacheV2';
@@ -1663,6 +1668,7 @@ function refreshShiurimResults() {
 }
 
 function bindShiurimResultEvents(root) {
+  hotlineUi.update(root);
   root.querySelectorAll('[data-watch]').forEach(el => el.addEventListener('click', event => {
     event.stopPropagation();
     const requestedTime = el.dataset.watchTime == null || el.dataset.watchTime === '' ? null : Number(el.dataset.watchTime);
@@ -3674,6 +3680,7 @@ function itemCard(item, options = {}) {
       <div class="media-meta media-meta-row"><span class="media-date-duration">${date ? esc(fmtDate(date)) : ''}${isAudio ? ` - ${esc(fmtDurationOrUnknown(item.duration))}` : (item.duration ? ` - ${esc(fmtTime(item.duration))}` : '')}</span>${shiurViewsHtml(item, isAudio)}</div>
       ${state.isAdmin && state.adminMode ? `<div class="admin-card-tools media-admin-tools"><button data-admin-video-edit="${esc(id)}" data-admin-media-kind="${isAudio ? 'audio' : 'video'}">Edit Shiur</button></div>` : ''}
       ${catalogCode ? `<div class="card-catalog-code">${esc(catalogCode)}</div>` : ''}
+      ${hotlineSlot(item, isAudio ? 'audio' : 'video', itemTitle(item), esc)}
       <div class="action-row">
         ${actionIconButton({ cls: liked ? 'active' : '', attrs: `data-like="${esc(actionIdValue)}"`, icon: svgIcon('heart'), label: 'Like', suffix: `<span class="card-like-count">${count}</span>` })}
         ${actionIconButton({ cls: savePresentation.cls, attrs: `data-open-playlist-picker="1" data-playlist-kind="${isAudio ? 'audio' : 'video'}" data-playlist-id="${esc(id)}"`, icon: svgIcon('bookmark'), label: savePresentation.label })}
@@ -3701,6 +3708,7 @@ function compactItem(item) {
     <div class="compact-main">
       <button class="compact-title" ${actionAttr}>${esc(title)}</button>
       <div class="compact-meta">${esc(sub)}</div>
+      ${hotlineSlot(video || (isAudio ? state.audioById.get(id) : state.videoById.get(id)) || item, isAudio && !isVideoAudio ? 'audio' : 'video', title, esc)}
       <div class="compact-actions">
         <button class="small-btn primary" ${actionAttr}>${isAudio ? tr('Listen') : tr('Watch')}</button>
         ${item.historyId ? `<button class="small-btn danger" data-remove-history="${esc(item.historyId)}">${tr('Remove')}</button>` : ''}
@@ -6150,6 +6158,7 @@ function watchHtml() {
       <section class="watch-details">
         <h1>${esc(displayShiurTitle(v.title, ''))}</h1>
         <div class="watch-meta">${esc([v.showcase, fmtDate(v.lectureDate || v.date || v.created), v.duration ? fmtTime(v.duration) : '', v._speakerLabel, v._topicLabel].filter(Boolean).join(' - '))}${watchViews ? ` <span class="views-inline-separator" aria-hidden="true">·</span> ${watchViews}` : ""}</div>
+        ${hotlineSlot(v, 'video', displayShiurTitle(v.title, 'Shiur'), esc)}
         <div class="watch-actions compact-watch-actions">
           <button class="watch-action ${liked ? 'active' : ''}" data-like="${esc(likeId)}">${svgIcon('heart')}<span class="watch-action-text">${likeCount}</span></button>
           <button class="watch-action ${savePresentation.cls}" data-open-playlist-picker="1" data-playlist-kind="video" data-playlist-id="${esc(id)}">${svgIcon('bookmark')}<span class="watch-action-text">${tr(savePresentation.label)}</span></button>
@@ -6221,6 +6230,7 @@ function fullPlayerHtml() {
       <input id="fullSeek" class="seek" type="range" min="0" max="${iosAudioUiDuration()}" value="${iosAudioUiPosition()}" step="1">
       <div class="time-row"><span id="fullCurrent">${fmtTime(iosAudioUiPosition())}</span><span id="fullDuration">${fmtDurationOrUnknown(iosAudioUiDuration())}</span></div>
       <div class="big-controls"><button class="skip-control" data-skip="-${state.skipSeconds}" aria-label="Back ${state.skipSeconds} seconds">${svgIcon('back15')}</button><button class="main-play" data-play-toggle="1">${iosAudioUiPaused() ? svgIcon('play') : '<span class="pause-mark">II</span>'}</button><button class="skip-control" data-skip="${state.skipSeconds}" aria-label="Forward ${state.skipSeconds} seconds">${svgIcon('forward15')}</button></div>
+      ${isPaid ? '' : hotlineSlot(sourceItem || c, c.kind === 'library-audio' ? 'audio' : 'video', c.title, esc)}
       <div class="player-action-grid">
         ${isPaid ? `<button data-paid-bookmark-current="1">${svgIcon('bookmark')}<span>Bookmark</span></button>${Number(c.bookmarkSeconds) > 0 ? `<button data-paid-go-bookmark="1">${svgIcon('back15')}<span>Go to ${fmtTime(c.bookmarkSeconds)}</span></button>` : ''}<button data-nav="paid">${svgIcon('library')}<span>${currentLanguage()==='he'?'אוספי שמע':'Audio Collections'}</span></button>` : `${canWatch ? `<button data-player-watch="${esc(c.id)}">${svgIcon('video')}<span>Watch</span></button>` : ''}<button class="${liked ? 'active' : ''}" data-like="${esc(likeId)}">${svgIcon('heart')}<span>${liked ? 'Liked' : 'Like'}</span></button><button class="${savePresentation?.cls || ''}" data-open-playlist-picker="1" data-playlist-kind="${c.kind === 'library-audio' ? 'audio' : 'video'}" data-playlist-id="${esc(c.id)}">${svgIcon('bookmark')}<span>${tr(savePresentation?.label || 'Save')}</span></button><button data-share-kind="${c.kind === 'library-audio' ? 'audio' : 'video'}" data-share-id="${esc(c.id)}">${svgIcon('share')}<span>Share</span></button><button data-download-kind="${c.kind === 'library-audio' ? 'audio' : 'video-audio'}" data-download-id="${esc(c.id)}">${svgIcon('download')}<span>Download</span></button><button data-save-offline-kind="${c.kind === 'library-audio' ? 'audio' : 'video'}" data-save-offline-id="${esc(c.id)}" class="${offlineState?.cls || ''}">${offlineIconHtml()}<span>${esc(offlineState?.label || (currentLanguage()==='he'?'האזנה ללא אינטרנט':'Listen Offline'))}</span>${offlineState?.status==='downloading'?`<span class="offline-progress-badge">${Number(offlineState.job?.percent)>0?`${Number(offlineState.job.percent)}%`:'…'}</span>`:''}</button>`}
       </div>
@@ -7039,6 +7049,7 @@ async function setIosAudioPlaybackSpeed(rate) {
 }
 
 function bind() {
+  hotlineUi.update(document);
   document.querySelectorAll('.watch-overlay').forEach(bindIosWatchDetailsSwipeToMini);
   if (IS_IOS) paidQuestionIndex.bind(document);
   document.querySelectorAll('[data-retry-library]').forEach(el => el.addEventListener('click', () => bootstrap({ manual:true })));
