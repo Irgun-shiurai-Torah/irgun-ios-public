@@ -23,11 +23,11 @@ export function hotlineSlot(item, kind, title, escape) {
 function labels(language) {
   return language === 'he' ? {
     hotline:'קו השיעורים', code:'קוד', listen:'האזנה בטלפון', share:'שיתוף קוד השיעור',
-    donate:'תרומה בכרטיס', dial:'לאחר המענה, הקישו # והזינו את קוד השיעור.',
+    donate:'תרומה בכרטיס', dial:'לאחר המענה, הקישו 0 ופעלו לפי ההנחיות להזנת קוד השיעור.',
     copied:'קוד השיעור הועתק.', copyFailed:'לא ניתן להעתיק את קוד השיעור.'
   } : {
     hotline:'Hotline', code:'Code', listen:'Listen by Phone', share:'Share Hotline Code',
-    donate:'Donate by Card', dial:'After the hotline answers, press # and enter the code.',
+    donate:'Donate by Card', dial:'After the hotline answers, press 0 and follow the prompts to enter the code.',
     copied:'Hotline code copied.', copyFailed:'Could not copy the hotline code.'
   };
 }
