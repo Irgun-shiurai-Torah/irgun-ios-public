@@ -3584,8 +3584,8 @@ function itemTitle(item) {
 }
 
 function itemSubtitle(item) {
-  if (item._kind === 'audio') return [item.location, item.year, item._speakerLabel, item._topicLabel].filter(Boolean).join(' - ');
-  return [item.showcase, item._speakerLabel, item._topicLabel].filter(Boolean).join(' - ');
+  if (item._kind === 'audio') return [item.location, hebrewYearLabel(item.year), item._speakerLabel, item._topicLabel].filter(Boolean).join(' - ');
+  return [hebrewYearLabel(item.showcase), item._speakerLabel, item._topicLabel].filter(Boolean).join(' - ');
 }
 
 function actionIconButton({ cls = '', attrs = '', icon = '', label = '', suffix = '' }) {
@@ -3700,7 +3700,7 @@ function compactItem(item) {
   const id = isHistory ? playback.id : (isAudio ? String(item.rawAudioId || item.videoId || item.id || '').replace(/^audio:/, '') : String(item.id || item.vimeoId || item.videoId || ''));
   const video = isVideoAudio ? playback.video : null;
   const title = displayShiurTitle(item.title || item.name || (video && video.title), 'Untitled shiur');
-  const sub = isVideoAudio ? `Audio · ${[video.showcase, video._speakerLabel, video._topicLabel].filter(Boolean).join(' - ')}` : isAudio ? [item.location, item.year].filter(Boolean).join(' - ') : (item.showcase || '');
+  const sub = isVideoAudio ? `Audio · ${[hebrewYearLabel(video.showcase), video._speakerLabel, video._topicLabel].filter(Boolean).join(' - ')}` : isAudio ? [item.location, hebrewYearLabel(item.year)].filter(Boolean).join(' - ') : hebrewYearLabel(item.showcase);
   const thumb = isVideoAudio && video && video.thumbnail ? `<img class="compact-thumb" src="${esc(video.thumbnail)}" alt="" loading="lazy">` : isAudio ? logoArtworkHtml('compact-thumb') : `<img class="compact-thumb" src="${esc(item.thumbnail || '')}" alt="" loading="lazy">`;
   const actionAttr = isVideoAudio ? `data-listen-video="${esc(id)}"` : isAudio ? `data-listen-audio="${esc(id)}"` : `data-watch="${esc(id)}"`;
   return `<article class="compact-item">
@@ -3717,7 +3717,12 @@ function compactItem(item) {
   </article>`;
 }
 
+function hebrewYearLabel(value) {
+  return String(value ?? '').replace(/^5[6-9]\d{2}\b/u, year => hebrewNumber(year, true));
+}
+
 function filterLabeler(key, value) {
+  if (key === 'year') return hebrewYearLabel(value);
   if (key === 'location') return value.includes('|') ? value.split('|')[1] : value;
   if (key === 'speaker') return speakerLabel(value);
   if (key === 'topic') return topicLabel(value);
@@ -5936,7 +5941,7 @@ function videoAudioPlaybackItem(video, id) {
     id: String(id),
     sourceId,
     title: displayShiurTitle(video.title, 'Shiur'),
-    subtitle: [video.showcase, video._speakerLabel, video._topicLabel].filter(Boolean).join(' - '),
+    subtitle: [hebrewYearLabel(video.showcase), video._speakerLabel, video._topicLabel].filter(Boolean).join(' - '),
     thumbnail: video.thumbnail || '',
     url: audioUrl(sourceId)
   };
@@ -6157,7 +6162,7 @@ function watchHtml() {
       </div>
       <section class="watch-details">
         <h1>${esc(displayShiurTitle(v.title, ''))}</h1>
-        <div class="watch-meta">${esc([v.showcase, fmtDate(v.lectureDate || v.date || v.created), v.duration ? fmtTime(v.duration) : '', v._speakerLabel, v._topicLabel].filter(Boolean).join(' - '))}${watchViews ? ` <span class="views-inline-separator" aria-hidden="true">·</span> ${watchViews}` : ""}</div>
+        <div class="watch-meta">${esc([hebrewYearLabel(v.showcase), fmtDate(v.lectureDate || v.date || v.created), v.duration ? fmtTime(v.duration) : '', v._speakerLabel, v._topicLabel].filter(Boolean).join(' - '))}${watchViews ? ` <span class="views-inline-separator" aria-hidden="true">·</span> ${watchViews}` : ""}</div>
         ${hotlineSlot(v, 'video', displayShiurTitle(v.title, 'Shiur'), esc)}
         <div class="watch-actions compact-watch-actions">
           <button class="watch-action ${liked ? 'active' : ''}" data-like="${esc(likeId)}">${svgIcon('heart')}<span class="watch-action-text">${likeCount}</span></button>
@@ -8088,7 +8093,7 @@ async function playLibraryAudio(id, requestedTime = null) {
     id: String(id),
     sourceId: String(id),
     title: displayShiurTitle(item.title || item.name, 'Audio shiur'),
-    subtitle: [item.location, item.year, item._speakerLabel, item._topicLabel].filter(Boolean).join(' - '),
+    subtitle: [item.location, hebrewYearLabel(item.year), item._speakerLabel, item._topicLabel].filter(Boolean).join(' - '),
     thumbnail: '',
     url: audioUrl(id)
   }, resume || 0);
@@ -8104,7 +8109,7 @@ async function playVideoAudio(id, requestedTime = null, keepWatch = false, backg
     id: String(id),
     sourceId,
     title: displayShiurTitle(video.title, 'Shiur'),
-    subtitle: [video.showcase, video._speakerLabel, video._topicLabel].filter(Boolean).join(' - '),
+    subtitle: [hebrewYearLabel(video.showcase), video._speakerLabel, video._topicLabel].filter(Boolean).join(' - '),
     thumbnail: video.thumbnail || '',
     url: audioUrl(sourceId)
   }, resume || 0, backgroundHandoff);
