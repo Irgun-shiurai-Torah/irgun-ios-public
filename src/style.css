@@ -3527,3 +3527,43 @@ body.irgun-ios .ios-home-stacked-heading .section-link {
   line-height:1.3;
   text-align:start;
 }
+
+.shiur-hotline[hidden] { display: none; }
+.shiur-hotline {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin-block: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  text-align: start;
+}
+.shiur-hotline-details {
+  font-size: .85rem;
+  color: var(--navy);
+  font-weight: 600;
+}
+.shiur-hotline-details bdi { font-variant-numeric: tabular-nums; }
+.shiur-hotline-actions { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.shiur-hotline-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--navy2);
+  font-size: .8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.shiur-hotline-hint { color: var(--muted); font-size: .75rem; }
+.shiur-hotline-clipboard {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: -1000px;
+  opacity: 0;
+}
